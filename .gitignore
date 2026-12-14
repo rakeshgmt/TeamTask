@@ -1,2 +1,14 @@
-node_modules/
+# Environment variables and secrets
 .env
+backend/.env
+frontend/.env
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+build/
+
+# Logs
+*.log
