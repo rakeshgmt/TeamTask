@@ -1,6 +1,8 @@
 
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { registerUser } from "../services/authService";
 import "./Register.css";
 
 function Register() {
@@ -12,10 +14,16 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = (event) => {
+  const navigate = useNavigate();
+
+  const handleRegister = async (event) => {
     event.preventDefault();
+
     setError("");
+    setSuccess("");
 
     if (name.trim().length < 3) {
       setError("Name must contain at least 3 characters.");
@@ -52,12 +60,47 @@ function Register() {
       return;
     }
 
-    alert("Registration validation successful!");
+    try {
+      setLoading(true);
+
+      // Send registration details to backend
+      const response = await registerUser({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+
+      if (!response.success) {
+        setError(response.message || "Registration failed.");
+        return;
+      }
+
+      setSuccess(
+        response.message || "Registration successful! Please sign in."
+      );
+
+      // Clear form after successful registration
+      setName("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+
+      // Navigate to login after a short delay
+      setTimeout(() => {
+        navigate("/");
+      }, 2000);
+
+    } catch (err) {
+      setError(
+        err.message || "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="register-page">
-
       <div className="register-card">
 
         {/* Left Section */}
@@ -175,8 +218,16 @@ function Register() {
               <p className="register-error">{error}</p>
             )}
 
-            <button type="submit" className="register-button">
-              Create Account
+            {success && (
+              <p className="register-success">{success}</p>
+            )}
+
+            <button
+              type="submit"
+              className="register-button"
+              disabled={loading}
+            >
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
 
           </form>
@@ -189,7 +240,6 @@ function Register() {
         </div>
 
       </div>
-
     </div>
   );
 }

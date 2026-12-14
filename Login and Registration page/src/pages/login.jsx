@@ -1,6 +1,8 @@
 
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { loginUser } from "../services/authService";
 import "./Login.css";
 
 function Login() {
@@ -8,10 +10,14 @@ function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault();
+
     setError("");
+    setSuccess("");
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError("Please enter a valid email address.");
@@ -23,12 +29,48 @@ function Login() {
       return;
     }
 
-    alert("Login form validation successful!");
+    try {
+      setLoading(true);
+
+      // Send login details to the backend
+      const response = await loginUser({
+        email,
+        password,
+      });
+
+      if (!response.success || !response.data?.token) {
+        setError(response.message || "Login failed.");
+        return;
+      }
+
+      // Get token and user information
+      const token = response.data.token;
+      const user = response.data.user;
+
+      // Store authentication details for this browser session
+      sessionStorage.setItem("authToken", token);
+      sessionStorage.setItem("user", JSON.stringify(user));
+      sessionStorage.setItem("userRole", user.role);
+
+      setSuccess(`Welcome back, ${user.name}!`);
+
+      console.log("Logged-in user:", user);
+      console.log("User role:", user.role);
+
+      // Role-based dashboard navigation will be added
+      // after confirming the dashboard route paths.
+
+    } catch (err) {
+      setError(
+        err.message || "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="login-page">
-
       <div className="login-card">
 
         {/* Left Side */}
@@ -108,8 +150,16 @@ function Login() {
               <p className="error-message">{error}</p>
             )}
 
-            <button type="submit" className="login-button">
-              Sign In
+            {success && (
+              <p className="success-message">{success}</p>
+            )}
+
+            <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+            >
+              {loading ? "Signing In..." : "Sign In"}
             </button>
 
           </form>
@@ -122,7 +172,6 @@ function Login() {
         </div>
 
       </div>
-
     </div>
   );
 }
