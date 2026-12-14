@@ -1,6 +1,7 @@
 
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
@@ -10,7 +11,7 @@ function ProtectedRoute({ allowedRole, children }) {
   const userRole = sessionStorage.getItem("userRole");
 
   if (!token) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   if (userRole !== allowedRole) {
@@ -22,7 +23,7 @@ function ProtectedRoute({ allowedRole, children }) {
       return <Navigate to="/employee/dashboard" replace />;
     }
 
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   return children;
@@ -42,9 +43,14 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        {/* Login page */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<Login />} />
+
+        {/* Registration page */}
         <Route path="/register" element={<Register />} />
 
+        {/* Admin Dashboard */}
         <Route
           path="/admin/dashboard"
           element={
@@ -54,6 +60,7 @@ function App() {
           }
         />
 
+        {/* Employee Dashboard */}
         <Route
           path="/employee/dashboard"
           element={
@@ -62,6 +69,9 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* Unknown routes */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );

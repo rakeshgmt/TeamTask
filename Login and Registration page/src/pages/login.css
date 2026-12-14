@@ -1,5 +1,6 @@
 
 
+
 * {
   box-sizing: border-box;
 }
@@ -116,6 +117,8 @@
 
 .form-group label {
   display: block;
+  width: 100%;
+  text-align: left;
   margin-bottom: 9px;
   color: #080e16;
   font-size: 14px;

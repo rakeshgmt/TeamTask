@@ -52,55 +52,67 @@ function Register() {
     }
 
     // 5. Check whether password is empty
-    if (!password.trim()) {
+    if (!password) {
       setError("Please enter your password.");
       return;
     }
 
-    // 6. Validate password length
+    // 6. Reject whitespace anywhere in password
+    if (/\s/.test(password)) {
+      setError("Password must not contain spaces.");
+      return;
+    }
+
+    // 7. Validate minimum password length
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
       return;
     }
 
-    // 7. Validate uppercase letter
+    // 8. Validate uppercase letter
     if (!/[A-Z]/.test(password)) {
-      setError("Password must contain an uppercase letter.");
+      setError("Password must contain at least one uppercase letter.");
       return;
     }
 
-    // 8. Validate lowercase letter
+    // 9. Validate lowercase letter
     if (!/[a-z]/.test(password)) {
-      setError("Password must contain a lowercase letter.");
+      setError("Password must contain at least one lowercase letter.");
       return;
     }
 
-    // 9. Validate number
+    // 10. Validate number
     if (!/[0-9]/.test(password)) {
       setError("Password must contain at least one number.");
       return;
     }
 
-    // 10. Check whether confirm password is empty
-    if (!confirmPassword.trim()) {
+    // 11. Check whether confirm password is empty
+    if (!confirmPassword) {
       setError("Please confirm your password.");
       return;
     }
 
-    // 11. Check whether both passwords match
+    // 12. Reject whitespace in confirm password
+    if (/\s/.test(confirmPassword)) {
+      setError("Confirm password must not contain spaces.");
+      return;
+    }
+
+    // 13. Check whether both passwords match
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
-    // 12. Submit only after all validations pass
+    // 14. Submit only after all validations pass
     try {
       setLoading(true);
 
       const response = await registerUser({
         name: name.trim(),
         email: email.trim(),
-        password,
+        password: password,
       });
 
       if (!response.success) {
@@ -217,6 +229,7 @@ function Register() {
 
               <small className="password-hint">
                 Minimum 8 characters, uppercase, lowercase and number.
+                Spaces are not allowed.
               </small>
             </div>
 

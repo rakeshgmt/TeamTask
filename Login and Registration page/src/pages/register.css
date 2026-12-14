@@ -1,5 +1,4 @@
 
-
 .register-page {
   min-height: 100vh;
   display: flex;
@@ -115,6 +114,8 @@
 
 .register-form-group label {
   display: block;
+  width: 100%;
+  text-align: left;
   margin-bottom: 8px;
   color: #334155;
   font-size: 14px;
@@ -172,6 +173,15 @@
   color: #dc2626;
   font-size: 13px;
   margin: 0 0 15px;
+}
+
+/* Success message */
+
+.register-success {
+  color: #15803d;
+  font-size: 14px;
+  margin-top: 10px;
+  margin-bottom: 10px;
 }
 
 /* Register button */
@@ -236,10 +246,4 @@
   .register-right {
     padding: 30px 25px;
   }
-  .register-success {
-  color: #15803d;
-  font-size: 14px;
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
 }

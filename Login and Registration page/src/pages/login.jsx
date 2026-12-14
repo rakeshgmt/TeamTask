@@ -1,4 +1,5 @@
 
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
@@ -11,6 +12,7 @@ function Login() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
   const handleLogin = async (event) => {
@@ -33,25 +35,31 @@ function Login() {
       return;
     }
 
-    // 3. Check whether password is empty
-    if (!password.trim()) {
+    // 3. Reject passwords containing any whitespace
+    if (/\s/.test(password)) {
+      setError("Password must not contain spaces.");
+      return;
+    }
+
+    // 4. Check whether password is empty
+    if (!password) {
       setError("Please enter your password.");
       return;
     }
 
-    // 4. Validate password length
+    // 5. Validate password length
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
       return;
     }
 
-    // 5. Submit only after all validations pass
+    // 6. Submit only after all validations pass
     try {
       setLoading(true);
 
       const response = await loginUser({
         email: email.trim(),
-        password,
+        password: password,
       });
 
       if (!response.success || !response.data?.token) {
@@ -61,20 +69,24 @@ function Login() {
 
       const token = response.data.token;
       const user = response.data.user;
-      if (!user || !["admin", "employee"].includes(user.role)) {
-  setError("Invalid user role received from server.");
-  return;
-}
-      
 
+      // 7. Validate user role
+      if (!user || !["admin", "employee"].includes(user.role)) {
+        setError("Invalid user role received from server.");
+        return;
+      }
+
+      // 8. Store authentication details
       sessionStorage.setItem("authToken", token);
       sessionStorage.setItem("user", JSON.stringify(user));
       sessionStorage.setItem("userRole", user.role);
+
+      // 9. Redirect based on user role
       if (user.role === "admin") {
-  navigate("/admin/dashboard");
-} else if (user.role === "employee") {
-  navigate("/employee/dashboard");
-}
+        navigate("/admin/dashboard");
+      } else if (user.role === "employee") {
+        navigate("/employee/dashboard");
+      }
 
       setSuccess(`Welcome back, ${user.name}!`);
 
