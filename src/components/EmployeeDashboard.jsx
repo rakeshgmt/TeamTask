@@ -8,13 +8,23 @@ import taskData from "../data/taskData";
 
 function EmployeeDashboard({ employeeId = "EMP001" }) {
   const employee = employees.find(emp => emp.id === employeeId);
-  const tasks = taskData[employeeId] || [];
 
+  const [tasks, setTasks] = React.useState(taskData[employeeId] || []);
   const [selectedStatus, setSelectedStatus] = React.useState("All");
 
   if (!employee) {
     return <h2>Employee not found</h2>;
   }
+
+  const handleStatusChange = (taskId, newStatus) => {
+    setTasks(previousTasks =>
+      previousTasks.map(task =>
+        task.id === taskId
+          ? { ...task, status: newStatus }
+          : task
+      )
+    );
+  };
 
   const totalTasks = tasks.length;
   const completed = tasks.filter(task => task.status === "Completed").length;
@@ -79,7 +89,11 @@ function EmployeeDashboard({ employeeId = "EMP001" }) {
           <div className="task-list">
             {filteredTasks.length > 0 ? (
               filteredTasks.map(task => (
-                <TaskCard key={task.id} task={task} />
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  onStatusChange={handleStatusChange}
+                />
               ))
             ) : (
               <p>No tasks available in this category.</p>

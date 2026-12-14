@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 
-function TaskCard({ task }) {
+function TaskCard({ task, onStatusChange }) {
   const [showDetails, setShowDetails] = useState(false);
 
   return (
@@ -17,6 +17,24 @@ function TaskCard({ task }) {
 
       <div className="task-details">
         <p>Deadline: {task.deadline}</p>
+      </div>
+
+      <div className="task-status-update">
+        <label htmlFor={`status-${task.id}`}>
+          Task Status:
+        </label>
+
+        <select
+          id={`status-${task.id}`}
+          value={task.status}
+          onChange={(e) =>
+            onStatusChange(task.id, e.target.value)
+          }
+        >
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
       </div>
 
       <div className="task-progress-info">
