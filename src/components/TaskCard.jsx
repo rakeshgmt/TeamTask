@@ -1,7 +1,11 @@
 
 import React, { useState } from "react";
 
-function TaskCard({ task, onStatusChange }) {
+function TaskCard({
+  task,
+  onStatusChange,
+  onSubtaskStatusChange
+}) {
   const [showDetails, setShowDetails] = useState(false);
 
   return (
@@ -62,9 +66,26 @@ function TaskCard({ task, onStatusChange }) {
 
           {task.subtasks?.length > 0 ? (
             task.subtasks.map((subtask, index) => (
-              <p key={index}>
-                {subtask.title} - {subtask.status}
-              </p>
+              <div className="subtask-item" key={index}>
+
+                <span>{subtask.title}</span>
+
+                <select
+                  value={subtask.status}
+                  onChange={(e) =>
+                    onSubtaskStatusChange(
+                      task.id,
+                      index,
+                      e.target.value
+                    )
+                  }
+                >
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+
+              </div>
             ))
           ) : (
             <p>Subtasks will be added soon.</p>
