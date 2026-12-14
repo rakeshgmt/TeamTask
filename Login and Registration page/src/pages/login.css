@@ -117,7 +117,7 @@
 .form-group label {
   display: block;
   margin-bottom: 9px;
-  color: #334155;
+  color: #080e16;
   font-size: 14px;
   font-weight: 600;
 }
@@ -188,7 +188,7 @@
 
 .signup-text {
   margin-top: 28px;
-  text-align: center;
+  text-align: left;
   color: #64748b;
   font-size: 14px;
 }

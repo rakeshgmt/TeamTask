@@ -1,7 +1,6 @@
 
-
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
 import "./Login.css";
 
@@ -12,6 +11,7 @@ function Login() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -19,22 +19,38 @@ function Login() {
     setError("");
     setSuccess("");
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    // 1. Check whether email is empty
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
+
+    // 2. Validate email format
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email.trim())) {
       setError("Please enter a valid email address.");
       return;
     }
 
+    // 3. Check whether password is empty
+    if (!password.trim()) {
+      setError("Please enter your password.");
+      return;
+    }
+
+    // 4. Validate password length
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
       return;
     }
 
+    // 5. Submit only after all validations pass
     try {
       setLoading(true);
 
-      // Send login details to the backend
       const response = await loginUser({
-        email,
+        email: email.trim(),
         password,
       });
 
@@ -43,22 +59,27 @@ function Login() {
         return;
       }
 
-      // Get token and user information
       const token = response.data.token;
       const user = response.data.user;
+      if (!user || !["admin", "employee"].includes(user.role)) {
+  setError("Invalid user role received from server.");
+  return;
+}
+      
 
-      // Store authentication details for this browser session
       sessionStorage.setItem("authToken", token);
       sessionStorage.setItem("user", JSON.stringify(user));
       sessionStorage.setItem("userRole", user.role);
+      if (user.role === "admin") {
+  navigate("/admin/dashboard");
+} else if (user.role === "employee") {
+  navigate("/employee/dashboard");
+}
 
       setSuccess(`Welcome back, ${user.name}!`);
 
       console.log("Logged-in user:", user);
       console.log("User role:", user.role);
-
-      // Role-based dashboard navigation will be added
-      // after confirming the dashboard route paths.
 
     } catch (err) {
       setError(
@@ -110,7 +131,7 @@ function Login() {
             <p>Enter your details to access your account.</p>
           </div>
 
-          <form onSubmit={handleLogin}>
+          <form onSubmit={handleLogin} noValidate>
 
             <div className="form-group">
               <label>Email Address</label>
@@ -120,7 +141,6 @@ function Login() {
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
               />
             </div>
 
@@ -133,7 +153,6 @@ function Login() {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required
                 />
 
                 <button

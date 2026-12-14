@@ -25,45 +25,78 @@ function Register() {
     setError("");
     setSuccess("");
 
+    // 1. Check whether name is empty
+    if (!name.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+
+    // 2. Validate name length
     if (name.trim().length < 3) {
       setError("Name must contain at least 3 characters.");
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    // 3. Check whether email is empty
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
+
+    // 4. Validate email format
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email.trim())) {
       setError("Please enter a valid email address.");
       return;
     }
 
+    // 5. Check whether password is empty
+    if (!password.trim()) {
+      setError("Please enter your password.");
+      return;
+    }
+
+    // 6. Validate password length
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
       return;
     }
 
+    // 7. Validate uppercase letter
     if (!/[A-Z]/.test(password)) {
       setError("Password must contain an uppercase letter.");
       return;
     }
 
+    // 8. Validate lowercase letter
     if (!/[a-z]/.test(password)) {
       setError("Password must contain a lowercase letter.");
       return;
     }
 
+    // 9. Validate number
     if (!/[0-9]/.test(password)) {
       setError("Password must contain at least one number.");
       return;
     }
 
+    // 10. Check whether confirm password is empty
+    if (!confirmPassword.trim()) {
+      setError("Please confirm your password.");
+      return;
+    }
+
+    // 11. Check whether both passwords match
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
+    // 12. Submit only after all validations pass
     try {
       setLoading(true);
 
-      // Send registration details to backend
       const response = await registerUser({
         name: name.trim(),
         email: email.trim(),
@@ -79,13 +112,11 @@ function Register() {
         response.message || "Registration successful! Please sign in."
       );
 
-      // Clear form after successful registration
       setName("");
       setEmail("");
       setPassword("");
       setConfirmPassword("");
 
-      // Navigate to login after a short delay
       setTimeout(() => {
         navigate("/");
       }, 2000);
@@ -140,7 +171,7 @@ function Register() {
             <p>Register to get started with TaskFlow.</p>
           </div>
 
-          <form onSubmit={handleRegister}>
+          <form onSubmit={handleRegister} noValidate>
 
             <div className="register-form-group">
               <label>Full Name</label>
@@ -150,7 +181,6 @@ function Register() {
                 placeholder="Enter your full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                required
               />
             </div>
 
@@ -162,7 +192,6 @@ function Register() {
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
               />
             </div>
 
@@ -175,7 +204,6 @@ function Register() {
                   placeholder="Create a password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required
                 />
 
                 <button
@@ -201,7 +229,6 @@ function Register() {
                   placeholder="Confirm your password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
                 />
 
                 <button
