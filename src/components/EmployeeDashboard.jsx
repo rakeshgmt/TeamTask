@@ -1,0 +1,98 @@
+
+import React from "react";
+import EmployeeProfile from "./EmployeeProfile";
+import TaskCard from "./TaskCard";
+import "./EmployeeDashboard.css";
+import employees from "../data/employeeData";
+import taskData from "../data/taskData";
+
+function EmployeeDashboard({ employeeId = "EMP001" }) {
+  const employee = employees.find(emp => emp.id === employeeId);
+  const tasks = taskData[employeeId] || [];
+
+  const [selectedStatus, setSelectedStatus] = React.useState("All");
+
+  if (!employee) {
+    return <h2>Employee not found</h2>;
+  }
+
+  const totalTasks = tasks.length;
+  const completed = tasks.filter(task => task.status === "Completed").length;
+  const inProgress = tasks.filter(task => task.status === "In Progress").length;
+  const pending = tasks.filter(task => task.status === "Pending").length;
+
+  const filteredTasks =
+    selectedStatus === "All"
+      ? tasks
+      : tasks.filter(task => task.status === selectedStatus);
+
+  return (
+    <div className="dashboard">
+      <header className="topbar">
+        <div>
+          <h2>TeamTask</h2>
+          <p>Employee Portal</p>
+        </div>
+
+        <div className="employee-name">
+          {employee.name}
+        </div>
+      </header>
+
+      <main className="main-content">
+        <section className="welcome-section">
+          <h1>Welcome back, {employee.name}!</h1>
+          <p>Employee Dashboard</p>
+          <p>Project: Web Application Development</p>
+          <p>My Responsibility: {employee.responsibility}</p>
+        </section>
+
+        <section className="stats-grid">
+          <div className="stat-card" onClick={() => setSelectedStatus("All")}>
+            <span>Total Tasks</span>
+            <h2>{totalTasks}</h2>
+          </div>
+
+          <div className="stat-card" onClick={() => setSelectedStatus("Completed")}>
+            <span>Completed</span>
+            <h2>{completed}</h2>
+          </div>
+
+          <div className="stat-card" onClick={() => setSelectedStatus("In Progress")}>
+            <span>In Progress</span>
+            <h2>{inProgress}</h2>
+          </div>
+
+          <div className="stat-card" onClick={() => setSelectedStatus("Pending")}>
+            <span>Pending</span>
+            <h2>{pending}</h2>
+          </div>
+        </section>
+
+        <section className="tasks-section">
+          <h2>
+            {selectedStatus === "All"
+              ? "My Tasks"
+              : selectedStatus + " Tasks"}
+          </h2>
+
+          <div className="task-list">
+            {filteredTasks.length > 0 ? (
+              filteredTasks.map(task => (
+                <TaskCard key={task.id} task={task} />
+              ))
+            ) : (
+              <p>No tasks available in this category.</p>
+            )}
+          </div>
+        </section>
+
+        <section className="profile-section">
+          <EmployeeProfile employee={employee} />
+        </section>
+      </main>
+    </div>
+  );
+}
+
+export default EmployeeDashboard;

@@ -1,0 +1,61 @@
+
+import React, { useState } from "react";
+
+function TaskCard({ task }) {
+  const [showDetails, setShowDetails] = useState(false);
+
+  return (
+    <div className="task-card">
+
+      <div className="task-header">
+        <h3>{task.title}</h3>
+
+        <span className={`priority ${task.priority.toLowerCase()}`}>
+          {task.priority}
+        </span>
+      </div>
+
+      <div className="task-details">
+        <p>Deadline: {task.deadline}</p>
+      </div>
+
+      <div className="task-progress-info">
+        <span>Progress</span>
+        <strong>{task.progress}%</strong>
+      </div>
+
+      <div className="progress-bar">
+        <div
+          className="progress-fill"
+          style={{ width: `${task.progress}%` }}
+        ></div>
+      </div>
+
+      <button
+        className="task-details-button"
+        onClick={() => setShowDetails(!showDetails)}
+      >
+        {showDetails ? "Hide Subtasks" : "View Subtasks"}
+      </button>
+
+      {showDetails && (
+        <div className="subtask-list">
+          <h4>Subtasks</h4>
+
+          {task.subtasks?.length > 0 ? (
+            task.subtasks.map((subtask, index) => (
+              <p key={index}>
+                {subtask.title} - {subtask.status}
+              </p>
+            ))
+          ) : (
+            <p>Subtasks will be added soon.</p>
+          )}
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+export default TaskCard;
