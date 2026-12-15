@@ -47,4 +47,3 @@ export const getCurrentUser = async (token) => {
     };
   }
 };
-
