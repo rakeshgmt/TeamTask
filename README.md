@@ -1,70 +1,158 @@
-# Getting Started with Create React App
+<h1 align="center">✅ TeamTask</h1>
+<p align="center"><b>Smart Team Task Management System</b></p>
+<p align="center">Plan work, assign tasks and track progress, all in one simple place.</p>
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+<p align="center">
+  <img src="https://img.shields.io/badge/Frontend-React.js-61DAFB?logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-339933?logo=node.js&logoColor=white" />
+  <img src="https://img.shields.io/badge/Database-MongoDB-47A248?logo=mongodb&logoColor=white" />
+  <img src="https://img.shields.io/badge/Auth-JWT%20%2B%20bcrypt-orange" />
+</p>
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## 💡 About the Project
 
-### `npm start`
+Managing a team's work over chats and sticky notes gets messy fast. **TeamTask** fixes that.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Admins can add employees, create tasks, assign them and see how the team is doing through a live dashboard. Employees simply log in and see what they need to do, what's due soon and how much they've completed.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## ✨ What You Can Do
 
-### `npm test`
+**👩‍💼 As an Admin**
+- See total employees, total tasks, and completed vs. pending work at a glance
+- Create, edit, delete and assign tasks
+- Add and manage employees
+- Search and filter tasks by status, priority or person
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+**👨‍💻 As an Employee**
+- View your assigned tasks in one place
+- Check deadlines and priorities
+- Update task status and track your progress
+- Manage your own profile
 
-### `npm run build`
+**🔐 Secure by Design**
+- Passwords are hashed with bcrypt
+- Login sessions use JWT tokens
+- Every user lands on the right dashboard for their role
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🛠️ Built With
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Part           | Technology                     |
+| -------------- | ------------------------------ |
+| Frontend       | React.js, CSS, Axios, Recharts |
+| Backend        | Node.js, Express.js            |
+| Database       | MongoDB Atlas, Mongoose        |
+| Authentication | JWT, bcrypt                    |
+| Testing        | Postman                        |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 📁 Folder Structure
 
-### `npm run eject`
+```
+TeamTask/
+├── backend/
+│   ├── config/         # Database connection
+│   ├── controllers/    # Auth and task logic
+│   ├── middleware/     # Auth check, error handling
+│   ├── models/         # User and Task schemas
+│   ├── routes/         # API routes
+│   ├── app.js
+│   └── server.js
+├── frontend/
+│   └── src/
+│       ├── components/ # Auth, admin, employee, tasks, users
+│       ├── services/   # Axios API calls
+│       └── styles/
+├── docs/               # Guides, reports and API docs
+└── README.md
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## 🚀 Getting Started
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+**You'll need:** Node.js (v16 or higher), npm, a MongoDB Atlas account and Git.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+**1. Clone the project**
+```bash
+git clone https://github.com/<your-username>/teamtask.git
+cd teamtask
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+**2. Start the backend** (runs on `http://localhost:5000`)
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Learn More
+**3. Start the frontend** (runs on `http://localhost:3000`)
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm start
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 🔑 Environment Variables
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Create a `.env` file in each folder using the values below.
 
-### Code Splitting
+**backend/.env**
+```env
+PORT=5000
+MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_strong_secret_key
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:3000
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+**frontend/.env**
+```env
+REACT_APP_API_URL=http://localhost:5000/api
+```
 
-### Analyzing the Bundle Size
+> ⚠️ Never upload your `.env` files to GitHub. Keep them in `.gitignore`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## 👥 User Roles
 
-### Making a Progressive Web App
+| Role         | What they can do                                              | Lands on              |
+| ------------ | ------------------------------------------------------------- | --------------------- |
+| **Admin**    | Manage employees, create and assign tasks, view statistics    | `/admin/dashboard`    |
+| **Employee** | View assigned tasks, update status, manage their profile      | `/employee/dashboard` |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## 📚 Documentation
 
-### Advanced Configuration
+Everything you need to understand, use and test the project is inside the [`docs/`](docs/) folder.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+| Document                          | What's inside                                                    |
+| --------------------------------- | --------------------------------------------------------------   |
+| 📖 **[User Guide](docs/)**        | Step-by-step help on using TeamTask as an admin or employee      |
+| 🔌 **[API Documentation](docs/)** | All endpoints, request and response formats, access rules        |
+| 🧪 **[Testing Report](docs/)**    | Postman test cases and results for login, registration and tasks |
+| 🐞 **[Bug Reports](docs/)**       | Issues found during testing and how they were fixed              |
 
-### Deployment
+> Link each item to its file once uploaded, for example `docs/User_Guide.pdf`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## 🌐 Deployment
 
-### `npm run build` fails to minify
+| Part     | Platform         |
+| -------- | ---------------- |
+| Frontend | Vercel / Netlify |
+| Backend  | Render / Railway |
+| Database | MongoDB Atlas    |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+🔗 **Live demo:** _add link after deployment_
+
+## 🤝 Contributing
+
+1. Create a branch: `git checkout -b feature/your-feature`
+2. Commit your changes: `git commit -m "Add: your feature"`
+3. Push it and open a Pull Request to `main`
+
+## 📄 License
+
+Built for learning purposes and released under the [MIT License](LICENSE).
+
+---
+
+<p align="center">Made with ❤️ by the TeamTask team</p>

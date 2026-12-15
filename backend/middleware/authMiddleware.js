@@ -1,53 +1,70 @@
+
 const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 
-// Verify JWT token
-const verifyToken = (req, res, next) => {
-    try {
-        const authHeader = req.headers.authorization;
+const authMiddleware = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
 
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return res.status(401).json({
-                success: false,
-                message: "Authorization token is required"
-            });
-        }
-
-        const token = authHeader.split(" ")[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-        req.user = {
-            id: decoded.id,
-            role: decoded.role
-        };
-
-        next();
-    } catch (error) {
-        return res.status(401).json({
-            success: false,
-            message: "Invalid or expired token"
-        });
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Authorization token is required",
+      });
     }
-};
 
-// Role-based authorization (e.g. authorizeRoles("admin") or authorizeRoles("admin", "employee"))
-const authorizeRoles = (...allowedRoles) => {
-    return (req, res, next) => {
-        if (!req.user || !allowedRoles.includes(req.user.role)) {
-            return res.status(403).json({
-                success: false,
-                message: "Forbidden. You do not have permission"
-            });
-        }
-        next();
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+        success: false,
+        message: "Server authentication configuration is missing",
+      });
+    }
+
+    const token = authHeader.slice(7);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    if (!decoded.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authentication token",
+      });
+    }
+
+    // Always retrieve the current user from MongoDB.
+    const user = await User.findById(decoded.id).select("_id name email role");
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User no longer exists",
+      });
+    }
+
+    // Trust the current database role, never the JWT role.
+    req.user = {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
     };
+
+    return next();
+  } catch (error) {
+    if (error.name === "JsonWebTokenError" ||
+        error.name === "TokenExpiredError") {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token",
+      });
+    }
+
+    console.error("Authentication middleware error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Authentication failed",
+    });
+  }
 };
 
-// Shortcut for admin-only routes
-const isAdmin = authorizeRoles("admin");
-
-// Attach properties so both require(...) and destructuring { verifyToken, authorizeRoles } work
-verifyToken.verifyToken = verifyToken;
-verifyToken.authorizeRoles = authorizeRoles;
-verifyToken.isAdmin = isAdmin;
-
-module.exports = verifyToken;
+module.exports = authMiddleware;
