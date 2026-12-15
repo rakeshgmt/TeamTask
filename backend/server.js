@@ -22,6 +22,8 @@ app.get("/", (req, res) => {
     });
 });
 
+app.use("/api/tasks", require("./routes/taskRoutes"));
+
 // Server configuration
 const PORT = process.env.PORT || 5000;
 
@@ -35,3 +37,4 @@ const startServer = async () => {
 };
 
 startServer();
+
