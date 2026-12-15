@@ -192,11 +192,12 @@ exports.createTask = async (req, res) => {
       message: "Task created successfully",
       data: { task: populatedTask },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error creating task:", error);
+
     res.status(500).json({
       success: false,
-      message: "Error creating task",
-      error: error.message,
+      message: "Failed to create task. Please try again later.",
     });
   }
 };
@@ -234,11 +235,12 @@ exports.getAllTasks = async (req, res) => {
       message: "Tasks fetched successfully",
       data: { count: tasks.length, tasks },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error fetching tasks:", error);
+
     res.status(500).json({
       success: false,
-      message: "Error fetching tasks",
-      error: error.message,
+      message: "Failed to fetch tasks. Please try again later.",
     });
   }
 };
@@ -270,11 +272,12 @@ exports.getTaskById = async (req, res) => {
       message: "Task fetched successfully",
       data: { task },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error fetching task:", error);
+
     res.status(500).json({
       success: false,
-      message: "Error fetching task",
-      error: error.message,
+      message: "Failed to fetch task. Please try again later.",
     });
   }
 };
@@ -373,11 +376,12 @@ exports.updateTask = async (req, res) => {
       message: "Task updated successfully",
       data: { task },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error updating task:", error);
+
     res.status(500).json({
       success: false,
-      message: "Error updating task",
-      error: error.message,
+      message: "Failed to update task. Please try again later.",
     });
   }
 };
@@ -405,14 +409,16 @@ exports.deleteTask = async (req, res) => {
       success: true,
       message: "Task deleted successfully",
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error deleting task:", error);
+
     res.status(500).json({
       success: false,
-      message: "Error deleting task",
-      error: error.message,
+      message: "Failed to delete task. Please try again later.",
     });
   }
 };
+
 
 exports.assignTask = async (req, res) => {
   try {
@@ -425,6 +431,7 @@ exports.assignTask = async (req, res) => {
 
     const { id } = req.params;
     const { assignedTo } = req.body;
+
     if (!isValidId(id) || !isValidId(assignedTo)) {
       return res.status(400).json({
         success: false,
@@ -433,8 +440,12 @@ exports.assignTask = async (req, res) => {
     }
 
     const existingTask = await Task.findById(id).select("assignedTo");
+
     if (!existingTask) {
-      return res.status(404).json({ success: false, message: "Task not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
     }
 
     if (existingTask.assignedTo) {
@@ -444,24 +455,37 @@ exports.assignTask = async (req, res) => {
       });
     }
 
+    const employee = await User.findOne({
+      _id: assignedTo,
+      role: "employee",
+    }).select("_id");
+
+    if (!employee) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee not found",
+      });
+    }
+
     const task = await withUserPopulate(
       Task.findByIdAndUpdate(
         id,
-        { assignedTo },
+        { assignedTo: employee._id },
         { new: true, runValidators: true }
       )
     );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Task assigned successfully",
       data: { task },
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Error assigning task:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Error assigning task",
-      error: error.message,
     });
   }
 };
@@ -528,11 +552,12 @@ exports.updateTaskStatus = async (req, res) => {
       message: "Task progress updated successfully",
       data: { task: existingTask },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error updating task status:", error);
+
     res.status(500).json({
       success: false,
-      message: "Error updating task status",
-      error: error.message,
+      message: "Failed to update task status. Please try again later.",
     });
   }
 };
@@ -608,11 +633,12 @@ exports.addAttachment = async (req, res) => {
       message: "Attachment uploaded successfully",
       data: { task: updatedTask },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error uploading attachment:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error uploading attachment",
-      error: error.message,
+      message: "Failed to upload attachment. Please try again later.",
     });
   }
 };
@@ -663,11 +689,12 @@ exports.downloadAttachment = async (req, res) => {
     );
     res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).send(fileBuffer);
-  } catch (error) {
+    } catch (error) {
+    console.error("Error downloading attachment:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error downloading attachment",
-      error: error.message,
+      message: "Failed to download attachment. Please try again later.",
     });
   }
 };
@@ -705,11 +732,12 @@ exports.deleteAttachment = async (req, res) => {
       message: "Attachment deleted successfully",
       data: { task: updatedTask },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error deleting attachment:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error deleting attachment",
-      error: error.message,
+      message: "Failed to delete attachment. Please try again later.",
     });
   }
 };

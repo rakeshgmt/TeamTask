@@ -90,8 +90,6 @@ function Login() {
 
       setSuccess(`Welcome back, ${user.name}!`);
 
-      console.log("Logged-in user:", user);
-      console.log("User role:", user.role);
 
     } catch (err) {
       setError(

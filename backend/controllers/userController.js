@@ -56,11 +56,12 @@ exports.getUsers = async (req, res) => {
       message: "Employees fetched successfully",
       data: { count: enrichedUsers.length, users: enrichedUsers },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error fetching users:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error fetching users",
-      error: error.message,
+      message: "Failed to fetch users. Please try again later.",
     });
   }
 };
@@ -89,11 +90,12 @@ exports.getUserById = async (req, res) => {
       message: "User fetched successfully",
       data: { user },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error fetching user:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error fetching user",
-      error: error.message,
+      message: "Failed to fetch user. Please try again later.",
     });
   }
 };
@@ -134,11 +136,12 @@ exports.updateUser = async (req, res) => {
       message: "User updated successfully",
       data: { user },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error updating user:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error updating user",
-      error: error.message,
+      message: "Failed to update user. Please try again later.",
     });
   }
 };
@@ -176,11 +179,12 @@ exports.deleteUser = async (req, res) => {
       success: true,
       message: "Employee removed and assigned tasks unassigned",
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error deleting user:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error deleting user",
-      error: error.message,
+      message: "Failed to delete user. Please try again later.",
     });
   }
 };

@@ -1,3 +1,4 @@
+
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 
@@ -19,26 +20,49 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
-    const token = authHeader.split(" ")[1];
+    const token = authHeader.slice(7);
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    if (!decoded.role) {
-      const user = await User.findById(decoded.id).select("role");
-      if (!user) {
-        return res.status(401).json({
-          success: false,
-          message: "User no longer exists",
-        });
-      }
-      decoded.role = user.role;
+    if (!decoded.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authentication token",
+      });
     }
 
-    req.user = decoded;
-    next();
+    // Always retrieve the current user from MongoDB.
+    const user = await User.findById(decoded.id).select("_id name email role");
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User no longer exists",
+      });
+    }
+
+    // Trust the current database role, never the JWT role.
+    req.user = {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+
+    return next();
   } catch (error) {
-    return res.status(401).json({
+    if (error.name === "JsonWebTokenError" ||
+        error.name === "TokenExpiredError") {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token",
+      });
+    }
+
+    console.error("Authentication middleware error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Invalid or expired token",
+      message: "Authentication failed",
     });
   }
 };

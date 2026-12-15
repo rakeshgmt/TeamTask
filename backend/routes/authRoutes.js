@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 
 const User = require("../models/user");
 const authMiddleware = require("../middleware/authMiddleware");
+const loginLimiter = require("../middleware/loginLimiter");
 
 const router = express.Router();
 
@@ -78,19 +79,18 @@ router.post("/register", async (req, res) => {
         },
       },
     });
-  } catch (error) {
+      } catch (error) {
     console.error("Registration Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Registration failed",
-      error: error.message,
+      message: "Registration failed. Please try again later.",
     });
   }
 });
 
 // LOGIN
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -144,13 +144,12 @@ router.post("/login", async (req, res) => {
         },
       },
     });
-  } catch (error) {
+      } catch (error) {
     console.error("Login Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Login failed",
-      error: error.message,
+      message: "Login failed. Please try again later.",
     });
   }
 });
@@ -179,13 +178,12 @@ router.get("/me", authMiddleware, async (req, res) => {
         },
       },
     });
-  } catch (error) {
+      } catch (error) {
     console.error("Get User Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch user",
-      error: error.message,
+      message: "Failed to fetch user. Please try again later.",
     });
   }
 });

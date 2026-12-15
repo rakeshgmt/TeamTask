@@ -86,11 +86,12 @@ exports.getAdminDashboard = async (req, res) => {
         recentTasks: tasks.slice(0, 8),
       },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error loading admin dashboard:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error loading admin dashboard",
-      error: error.message,
+      message: "Failed to load admin dashboard. Please try again later.",
     });
   }
 };
@@ -116,11 +117,12 @@ exports.getEmployeeDashboard = async (req, res) => {
         tasks,
       },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("Error loading employee dashboard:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Error loading employee dashboard",
-      error: error.message,
+      message: "Failed to load employee dashboard. Please try again later.",
     });
   }
 };
