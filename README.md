@@ -60,8 +60,11 @@ TeamTask/
 │   └── server.js
 ├── frontend/
 │   └── src/
+|       ├── Assets/     # images
 │       ├── components/ # Auth, admin, employee, tasks, users
+|       ├── hooks/      # Toast Notification
 │       ├── services/   # Axios API calls
+|       ├── pages/      # login, register, Admin , Employess
 │       └── styles/
 ├── docs/               # Guides, reports and API docs
 └── README.md
@@ -126,12 +129,11 @@ Everything you need to understand, use and test the project is inside the [`docs
 
 | Document                          | What's inside                                                    |
 | --------------------------------- | --------------------------------------------------------------   |
-| 📖 **[User Guide](docs/)**        | Step-by-step help on using TeamTask as an admin or employee      |
-| 🔌 **[API Documentation](docs/)** | All endpoints, request and response formats, access rules        |
-| 🧪 **[Testing Report](docs/)**    | Postman test cases and results for login, registration and tasks |
-| 🐞 **[Bug Reports](docs/)**       | Issues found during testing and how they were fixed              |
+| 📖 **[User Guide](docs/TeamTask_User_Guide.pdf)**        | Step-by-step help on using TeamTask as an admin or employee      |
+| 🔌 **[API Documentation](docs/TeamTask_API_Documentation.pdf)** | All endpoints, request and response formats, access rules        |
+| 🧪 **[Testing Report](docs/TeamTask_Testing_Report.pdf)**    | Postman test cases and results for login, registration and tasks |
+| 🐞 **[Bug Reports](docs/TeamTask_UI_Bug_Tracker.xlsx)**       | Issues found during testing and how they were fixed              |
 
-> Link each item to its file once uploaded, for example `docs/User_Guide.pdf`.
 
 ## 🌐 Deployment
 
@@ -141,7 +143,7 @@ Everything you need to understand, use and test the project is inside the [`docs
 | Backend  | Render / Railway |
 | Database | MongoDB Atlas    |
 
-🔗 **Live demo:** _add link after deployment_
+🔗 **Live demo:** https://frontend-zeta-sandy-35.vercel.app
 
 ## 🤝 Contributing
 
